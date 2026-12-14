@@ -1,0 +1,21 @@
+[package]
+name = "vulnerable-vault"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+soroban-sdk = "22.0.0"
+
+[dev-dependencies]
+soroban-sdk = { version = "22.0.0", features = ["testutils"] }
+
+# NOTE (intentional weakness, see report M-01):
+# [profile.release] does not set overflow-checks = true
+[profile.release]
+opt-level = "z"
+lto = true
+panic = "abort"
