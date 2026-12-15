@@ -28,7 +28,7 @@ impl VulnerableVault {
     pub fn deposit(env: Env, from: Address, amount: i128) {
         from.require_auth();
 
-        // H-01: amount is not checked to be > 0.
+        // C-02: amount is not checked to be > 0.
         // L-01: unwrap() panics with no useful error if the contract is not initialized.
         let token_addr: Address = env.storage().instance().get(&DataKey::Token).unwrap();
         token::Client::new(&env, &token_addr).transfer(
@@ -54,10 +54,10 @@ impl VulnerableVault {
         env.storage().instance().set(&DataKey::Depositors, &depositors);
     }
 
-    // C-02: no user.require_auth(). Anyone can withdraw on behalf of any user,
-    // and the tokens are sent to `user`, but the caller controls timing and the
-    // amount, and can grief or drain balances.
-    // H-01: no check that amount > 0 and no check that amount <= balance.
+    // H-01: no user.require_auth(). Anyone can withdraw on behalf of any user.
+    // Tokens go to `user`, so the harm is forced or griefing withdrawals
+    // against that user (extraction is the C-02 issue below).
+    // C-02: no check that amount > 0 and no check that amount <= balance.
     pub fn withdraw(env: Env, user: Address, amount: i128) {
         let key = DataKey::Balance(user.clone());
         let bal: i128 = env.storage().temporary().get(&key).unwrap_or(0);
@@ -100,7 +100,7 @@ impl VulnerableVault {
     // I-01: none of the state-changing functions above emit events.
 }
 
-// T-01: the only tests use mock_all_auths(), which hides C-02 and H-02.
+// T-01: the only tests use mock_all_auths(), which hides H-01 and H-02.
 #[cfg(test)]
 mod test {
     use super::*;

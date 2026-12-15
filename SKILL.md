@@ -23,6 +23,8 @@ See `examples/vulnerable-vault/` (an intentionally vulnerable contract) and `exa
 3. Every finding must cite a file and line or function. If you cannot point to code, do not report it.
 4. Separate confirmed issues from "needs manual verification". Do not inflate severity.
 5. If the repo is not Soroban (no `soroban-sdk` in Cargo.toml), say so and stop.
+6. Report design observations, tokenomics or fee-model remarks, missing lockfiles, and unverifiable version concerns as Info only, never as Medium or Low.
+7. Merge findings that share one root cause or one fix (for example, a missing fee cap in two functions is one finding listing both locations). Do not pad the report.
 
 ## Workflow
 
@@ -59,6 +61,11 @@ Work through `references/checklist.md` category by category. The categories are:
 | Low | Best-practice gap, minor risk |
 | Info | Observation, style, gas/resource note |
 
+Calibrate by impact, and say who is affected in each finding:
+- A flaw that lets a caller extract pooled funds, or take over admin control, is Critical.
+- A missing `require_auth` on a function that only pays the account owner usually means forced or griefing actions against that owner: High, unless it also enables extraction.
+- If severity depends on an assumption you cannot verify (for example, how a custom token handles negative amounts), state the assumption and mark the status "Needs manual verification".
+
 ### Step 5: Write the report
 Use this exact structure:
 
@@ -66,6 +73,11 @@ Use this exact structure:
 # Soroban Pre-Audit Report: <contract name>
 Scope: <crates/files reviewed>   Commit: <if known>
 Summary: <2-3 sentences, counts by severity>
+
+## Fix first
+1. <highest-impact finding ID and one-line action>
+2. <second>
+3. <third>
 
 ## Contract map
 <functions, roles, storage keys, external calls>
